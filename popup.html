@@ -1,0 +1,161 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Job Tracker</title>
+  <link rel="stylesheet" href="popup.css">
+</head>
+<body>
+  <div class="container">
+    <!-- Header -->
+    <header class="header">
+      <h1>💼 Job Tracker</h1>
+      <button id="settings-btn" class="icon-btn" title="Settings">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <circle cx="12" cy="12" r="3"/>
+          <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"/>
+        </svg>
+      </button>
+    </header>
+
+    <!-- Save Current Page Button -->
+    <div class="save-current-section">
+      <button id="save-current-btn" class="save-current-btn">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <line x1="12" y1="5" x2="12" y2="19"></line>
+          <line x1="5" y1="12" x2="19" y2="12"></line>
+        </svg>
+        Save Current Page as Job
+      </button>
+    </div>
+
+    <!-- Stats -->
+    <div class="stats">
+      <div class="stat">
+        <span class="stat-value" id="total-jobs">0</span>
+        <span class="stat-label">Saved</span>
+      </div>
+      <div class="stat">
+        <span class="stat-value" id="applied-jobs">0</span>
+        <span class="stat-label">Applied</span>
+      </div>
+      <div class="stat">
+        <span class="stat-value" id="interview-jobs">0</span>
+        <span class="stat-label">Interviews</span>
+      </div>
+    </div>
+
+    <!-- Filter tabs -->
+    <div class="tabs">
+      <button class="tab active" data-filter="all">All</button>
+      <button class="tab" data-filter="saved">Saved</button>
+      <button class="tab" data-filter="applied">Applied</button>
+      <button class="tab" data-filter="interviewing">Interview</button>
+    </div>
+
+    <!-- Job list -->
+    <div class="job-list" id="job-list">
+      <div class="empty-state" id="empty-state">
+        <p>No jobs saved yet!</p>
+        <p class="hint">Browse job listings and click "Save Job" to track them here.</p>
+      </div>
+    </div>
+
+    <!-- Settings panel (hidden by default) -->
+    <div class="settings-panel" id="settings-panel">
+      <h2>Settings</h2>
+      
+      <div class="setting-group">
+        <label for="user-email">Your Email (for reminders)</label>
+        <input type="email" id="user-email" placeholder="your@email.com">
+      </div>
+
+      <h3 class="settings-subheader">Email Notifications (EmailJS)</h3>
+      <p class="hint" style="margin-bottom: 12px;">Free: 200 emails/month. <a href="https://www.emailjs.com/" target="_blank">Get keys here</a></p>
+      
+      <div class="setting-group">
+        <label for="emailjs-service">Service ID</label>
+        <input type="text" id="emailjs-service" placeholder="service_xxxxxxx">
+      </div>
+      
+      <div class="setting-group">
+        <label for="emailjs-template">Template ID</label>
+        <input type="text" id="emailjs-template" placeholder="template_xxxxxxx">
+      </div>
+      
+      <div class="setting-group">
+        <label for="emailjs-key">Public Key</label>
+        <input type="text" id="emailjs-key" placeholder="Your public key">
+      </div>
+      
+      <div class="setting-group">
+        <label for="reminder-days">Default follow-up reminder (days)</label>
+        <select id="reminder-days">
+          <option value="1">1 day</option>
+          <option value="3" selected>3 days</option>
+          <option value="5">5 days</option>
+          <option value="7">1 week</option>
+        </select>
+      </div>
+      
+      <div class="setting-actions">
+        <button id="test-email" class="btn btn-secondary">Test Email</button>
+        <button id="save-settings" class="btn btn-primary">Save Settings</button>
+        <button id="close-settings" class="btn btn-secondary">Cancel</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Job detail modal -->
+  <div class="modal" id="job-modal">
+    <div class="modal-content">
+      <button class="modal-close" id="modal-close">&times;</button>
+      <div id="modal-body">
+        <!-- Filled dynamically -->
+      </div>
+    </div>
+  </div>
+
+  <!-- Manual save modal -->
+  <div class="modal" id="save-modal">
+    <div class="modal-content">
+      <button class="modal-close" id="save-modal-close">&times;</button>
+      <h2 style="margin-bottom: 16px;">Save Job</h2>
+      <p class="hint" style="margin-bottom: 16px;">We'll try to auto-fill from the current page. Edit as needed.</p>
+      
+      <div class="setting-group">
+        <label for="manual-title">Job Title *</label>
+        <input type="text" id="manual-title" placeholder="e.g. Software Engineer">
+      </div>
+      
+      <div class="setting-group">
+        <label for="manual-company">Company *</label>
+        <input type="text" id="manual-company" placeholder="e.g. Google">
+      </div>
+      
+      <div class="setting-group">
+        <label for="manual-location">Location</label>
+        <input type="text" id="manual-location" placeholder="e.g. San Francisco, CA">
+      </div>
+      
+      <div class="setting-group">
+        <label for="manual-url">Job URL</label>
+        <input type="text" id="manual-url" placeholder="https://...">
+      </div>
+      
+      <div class="setting-group">
+        <label for="manual-description">Key Requirements (paste from JD)</label>
+        <textarea id="manual-description" rows="4" placeholder="Paste relevant parts of the job description..."></textarea>
+      </div>
+      
+      <div class="setting-actions">
+        <button id="manual-save-btn" class="btn btn-primary">Save Job</button>
+        <button id="save-modal-cancel" class="btn btn-secondary">Cancel</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="popup.js"></script>
+</body>
+</html>

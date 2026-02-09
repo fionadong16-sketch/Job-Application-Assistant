@@ -1,0 +1,78 @@
+/* content/content.css - Styles for injected elements */
+
+/* Save Job Button */
+#job-tracker-save-btn {
+  position: fixed;
+  bottom: 24px;
+  right: 24px;
+  z-index: 999999;
+  
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  
+  padding: 12px 20px;
+  
+  background: linear-gradient(135deg, #2563eb 0%, #1d4ed8 100%);
+  color: white;
+  
+  border: none;
+  border-radius: 12px;
+  
+  font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+  font-size: 14px;
+  font-weight: 600;
+  
+  cursor: pointer;
+  
+  box-shadow: 0 4px 12px rgba(37, 99, 235, 0.4),
+              0 2px 4px rgba(0, 0, 0, 0.1);
+  
+  transition: all 0.2s ease;
+}
+
+#job-tracker-save-btn:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 6px 20px rgba(37, 99, 235, 0.5),
+              0 4px 8px rgba(0, 0, 0, 0.1);
+}
+
+#job-tracker-save-btn:active {
+  transform: translateY(0);
+}
+
+#job-tracker-save-btn.loading {
+  background: linear-gradient(135deg, #6b7280 0%, #4b5563 100%);
+  pointer-events: none;
+}
+
+#job-tracker-save-btn.success {
+  background: linear-gradient(135deg, #059669 0%, #047857 100%);
+  box-shadow: 0 4px 12px rgba(5, 150, 105, 0.4);
+}
+
+#job-tracker-save-btn.error {
+  background: linear-gradient(135deg, #dc2626 0%, #b91c1c 100%);
+  box-shadow: 0 4px 12px rgba(220, 38, 38, 0.4);
+}
+
+#job-tracker-save-btn svg {
+  flex-shrink: 0;
+}
+
+/* Responsive adjustments */
+@media (max-width: 480px) {
+  #job-tracker-save-btn {
+    bottom: 16px;
+    right: 16px;
+    padding: 10px 16px;
+    font-size: 13px;
+  }
+  
+  #job-tracker-h1b-notification {
+    bottom: 80px;
+    right: 16px;
+    left: 16px;
+    width: auto;
+  }
+}

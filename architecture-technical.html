@@ -1,0 +1,607 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Job Tracker - Technical Architecture</title>
+    <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600&family=Space+Grotesk:wght@400;500;700&display=swap" rel="stylesheet">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Space Grotesk', sans-serif;
+            background: #0d1117;
+            color: #c9d1d9;
+            min-height: 100vh;
+            padding: 40px;
+        }
+
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+        }
+
+        h1 {
+            font-size: 2rem;
+            color: #f0f6fc;
+            text-align: center;
+            margin-bottom: 8px;
+            font-weight: 700;
+        }
+
+        .subtitle {
+            text-align: center;
+            color: #8b949e;
+            margin-bottom: 48px;
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 0.9rem;
+        }
+
+        .architecture {
+            display: grid;
+            grid-template-columns: 1fr 1fr 1fr;
+            gap: 24px;
+            margin-bottom: 48px;
+        }
+
+        @media (max-width: 1000px) {
+            .architecture {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        .column {
+            display: flex;
+            flex-direction: column;
+            gap: 16px;
+        }
+
+        .column-header {
+            background: linear-gradient(135deg, #21262d 0%, #161b22 100%);
+            border: 1px solid #30363d;
+            border-radius: 12px;
+            padding: 16px 20px;
+            text-align: center;
+        }
+
+        .column-header h2 {
+            font-size: 0.85rem;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            color: #8b949e;
+            margin-bottom: 4px;
+        }
+
+        .column-header .label {
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 1.1rem;
+            font-weight: 600;
+        }
+
+        .frontend .column-header .label { color: #58a6ff; }
+        .background .column-header .label { color: #a371f7; }
+        .external .column-header .label { color: #3fb950; }
+
+        .module {
+            background: #161b22;
+            border: 1px solid #30363d;
+            border-radius: 12px;
+            padding: 20px;
+            transition: border-color 0.2s ease;
+        }
+
+        .module:hover {
+            border-color: #58a6ff;
+        }
+
+        .module-header {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            margin-bottom: 12px;
+        }
+
+        .module-icon {
+            width: 36px;
+            height: 36px;
+            border-radius: 8px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.2rem;
+        }
+
+        .frontend .module-icon { background: rgba(88, 166, 255, 0.15); }
+        .background .module-icon { background: rgba(163, 113, 247, 0.15); }
+        .external .module-icon { background: rgba(63, 185, 80, 0.15); }
+
+        .module-title {
+            font-weight: 600;
+            color: #f0f6fc;
+        }
+
+        .module-file {
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 0.75rem;
+            color: #8b949e;
+            margin-top: 2px;
+        }
+
+        .module-content {
+            font-size: 0.9rem;
+            line-height: 1.6;
+        }
+
+        .tech-tag {
+            display: inline-block;
+            background: #21262d;
+            border: 1px solid #30363d;
+            border-radius: 4px;
+            padding: 2px 8px;
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 0.75rem;
+            margin: 4px 4px 4px 0;
+        }
+
+        .api-list {
+            margin-top: 12px;
+            padding-left: 16px;
+        }
+
+        .api-list li {
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 0.8rem;
+            margin-bottom: 4px;
+            color: #8b949e;
+        }
+
+        .api-list code {
+            color: #79c0ff;
+        }
+
+        .data-flow {
+            background: #161b22;
+            border: 1px solid #30363d;
+            border-radius: 12px;
+            padding: 32px;
+            margin-bottom: 32px;
+        }
+
+        .data-flow h2 {
+            font-size: 1.1rem;
+            color: #f0f6fc;
+            margin-bottom: 24px;
+            text-align: center;
+        }
+
+        .flow-diagram {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 8px;
+            overflow-x: auto;
+            padding: 16px 0;
+        }
+
+        .flow-node {
+            background: #21262d;
+            border: 1px solid #30363d;
+            border-radius: 8px;
+            padding: 12px 16px;
+            text-align: center;
+            min-width: 120px;
+            flex-shrink: 0;
+        }
+
+        .flow-node-label {
+            font-size: 0.75rem;
+            color: #8b949e;
+            margin-bottom: 4px;
+        }
+
+        .flow-node-name {
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 0.85rem;
+            color: #f0f6fc;
+        }
+
+        .flow-arrow {
+            color: #30363d;
+            font-size: 1.5rem;
+            flex-shrink: 0;
+        }
+
+        .file-structure {
+            background: #161b22;
+            border: 1px solid #30363d;
+            border-radius: 12px;
+            padding: 32px;
+        }
+
+        .file-structure h2 {
+            font-size: 1.1rem;
+            color: #f0f6fc;
+            margin-bottom: 24px;
+        }
+
+        .tree {
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 0.85rem;
+            line-height: 1.8;
+        }
+
+        .tree-folder {
+            color: #58a6ff;
+        }
+
+        .tree-file {
+            color: #c9d1d9;
+        }
+
+        .tree-comment {
+            color: #6e7681;
+            margin-left: 16px;
+        }
+
+        .manifest-section {
+            background: #161b22;
+            border: 1px solid #30363d;
+            border-radius: 12px;
+            padding: 32px;
+            margin-top: 32px;
+        }
+
+        .manifest-section h2 {
+            font-size: 1.1rem;
+            color: #f0f6fc;
+            margin-bottom: 16px;
+        }
+
+        pre {
+            background: #0d1117;
+            border: 1px solid #30363d;
+            border-radius: 8px;
+            padding: 20px;
+            overflow-x: auto;
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 0.8rem;
+            line-height: 1.6;
+        }
+
+        .key { color: #79c0ff; }
+        .string { color: #a5d6ff; }
+        .comment { color: #6e7681; }
+
+        .grid-2 {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 32px;
+            margin-top: 32px;
+        }
+
+        @media (max-width: 800px) {
+            .grid-2 {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>Job Tracker Extension — Technical Architecture</h1>
+        <p class="subtitle">Chrome Extension Manifest V3 + Gemini API</p>
+
+        <!-- Main Architecture -->
+        <div class="architecture">
+            <!-- Frontend Column -->
+            <div class="column frontend">
+                <div class="column-header">
+                    <h2>Frontend Layer</h2>
+                    <div class="label">User Interface</div>
+                </div>
+
+                <div class="module">
+                    <div class="module-header">
+                        <div class="module-icon">📋</div>
+                        <div>
+                            <div class="module-title">Popup Dashboard</div>
+                            <div class="module-file">popup/popup.html + popup.js</div>
+                        </div>
+                    </div>
+                    <div class="module-content">
+                        <p>Main UI for viewing saved jobs, status updates, reminders</p>
+                        <div style="margin-top: 8px;">
+                            <span class="tech-tag">HTML</span>
+                            <span class="tech-tag">Vanilla JS</span>
+                            <span class="tech-tag">Tailwind CSS</span>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="module">
+                    <div class="module-header">
+                        <div class="module-icon">💉</div>
+                        <div>
+                            <div class="module-title">Content Scripts</div>
+                            <div class="module-file">content/content.js</div>
+                        </div>
+                    </div>
+                    <div class="module-content">
+                        <p>Injected into job sites. Adds "Save Job" button, extracts job data.</p>
+                        <ul class="api-list">
+                            <li><code>document.querySelector()</code> for extraction</li>
+                            <li><code>chrome.runtime.sendMessage()</code> → background</li>
+                        </ul>
+                    </div>
+                </div>
+
+                <div class="module">
+                    <div class="module-header">
+                        <div class="module-icon">🎯</div>
+                        <div>
+                            <div class="module-title">Site Extractors</div>
+                            <div class="module-file">content/extractors/*.js</div>
+                        </div>
+                    </div>
+                    <div class="module-content">
+                        <p>Per-site selectors for structured data extraction</p>
+                        <div style="margin-top: 8px;">
+                            <span class="tech-tag">LinkedIn</span>
+                            <span class="tech-tag">Greenhouse</span>
+                            <span class="tech-tag">Lever</span>
+                            <span class="tech-tag">Workday</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Background Column -->
+            <div class="column background">
+                <div class="column-header">
+                    <h2>Background Layer</h2>
+                    <div class="label">Service Worker</div>
+                </div>
+
+                <div class="module">
+                    <div class="module-header">
+                        <div class="module-icon">⚙️</div>
+                        <div>
+                            <div class="module-title">Background Worker</div>
+                            <div class="module-file">background/background.js</div>
+                        </div>
+                    </div>
+                    <div class="module-content">
+                        <p>Central message handler, orchestrates all operations</p>
+                        <ul class="api-list">
+                            <li><code>chrome.runtime.onMessage</code></li>
+                            <li><code>chrome.runtime.onInstalled</code></li>
+                        </ul>
+                    </div>
+                </div>
+
+                <div class="module">
+                    <div class="module-header">
+                        <div class="module-icon">💾</div>
+                        <div>
+                            <div class="module-title">Storage Manager</div>
+                            <div class="module-file">background/storage.js</div>
+                        </div>
+                    </div>
+                    <div class="module-content">
+                        <p>CRUD operations for jobs, contacts, settings</p>
+                        <ul class="api-list">
+                            <li><code>chrome.storage.local.get()</code></li>
+                            <li><code>chrome.storage.local.set()</code></li>
+                            <li><code>chrome.storage.sync</code> for settings</li>
+                        </ul>
+                    </div>
+                </div>
+
+                <div class="module">
+                    <div class="module-header">
+                        <div class="module-icon">⏰</div>
+                        <div>
+                            <div class="module-title">Alarm Manager</div>
+                            <div class="module-file">background/alarms.js</div>
+                        </div>
+                    </div>
+                    <div class="module-content">
+                        <p>Schedules and handles follow-up reminders</p>
+                        <ul class="api-list">
+                            <li><code>chrome.alarms.create()</code></li>
+                            <li><code>chrome.alarms.onAlarm</code></li>
+                            <li><code>chrome.notifications.create()</code></li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+
+            <!-- External Column -->
+            <div class="column external">
+                <div class="column-header">
+                    <h2>External Services</h2>
+                    <div class="label">APIs & Data</div>
+                </div>
+
+                <div class="module">
+                    <div class="module-header">
+                        <div class="module-icon">🤖</div>
+                        <div>
+                            <div class="module-title">Gemini API</div>
+                            <div class="module-file">api/gemini.js</div>
+                        </div>
+                    </div>
+                    <div class="module-content">
+                        <p>AI-powered features</p>
+                        <ul class="api-list">
+                            <li>JD summarization → key bullet points</li>
+                            <li>Connection message generation</li>
+                            <li><code>POST /v1beta/models/gemini-pro:generateContent</code></li>
+                        </ul>
+                    </div>
+                </div>
+
+                <div class="module">
+                    <div class="module-header">
+                        <div class="module-icon">📊</div>
+                        <div>
+                            <div class="module-title">H1B Data</div>
+                            <div class="module-file">data/h1b-sponsors.json</div>
+                        </div>
+                    </div>
+                    <div class="module-content">
+                        <p>Pre-compiled company sponsorship data</p>
+                        <ul class="api-list">
+                            <li>Source: h1bdata.info / USCIS</li>
+                            <li>Format: <code>{company: count}</code></li>
+                            <li>Fuzzy match for company lookup</li>
+                        </ul>
+                    </div>
+                </div>
+
+                <div class="module">
+                    <div class="module-header">
+                        <div class="module-icon">🌐</div>
+                        <div>
+                            <div class="module-title">Job Sites</div>
+                            <div class="module-file">matches in manifest.json</div>
+                        </div>
+                    </div>
+                    <div class="module-content">
+                        <p>Target domains for content script injection</p>
+                        <div style="margin-top: 8px;">
+                            <span class="tech-tag">linkedin.com</span>
+                            <span class="tech-tag">greenhouse.io</span>
+                            <span class="tech-tag">lever.co</span>
+                            <span class="tech-tag">myworkdayjobs.com</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Data Flow -->
+        <div class="data-flow">
+            <h2>Data Flow: Save Job</h2>
+            <div class="flow-diagram">
+                <div class="flow-node">
+                    <div class="flow-node-label">User clicks</div>
+                    <div class="flow-node-name">Save Button</div>
+                </div>
+                <div class="flow-arrow">→</div>
+                <div class="flow-node">
+                    <div class="flow-node-label">content.js</div>
+                    <div class="flow-node-name">Extract Data</div>
+                </div>
+                <div class="flow-arrow">→</div>
+                <div class="flow-node">
+                    <div class="flow-node-label">sendMessage</div>
+                    <div class="flow-node-name">Background</div>
+                </div>
+                <div class="flow-arrow">→</div>
+                <div class="flow-node">
+                    <div class="flow-node-label">async</div>
+                    <div class="flow-node-name">Gemini API</div>
+                </div>
+                <div class="flow-arrow">→</div>
+                <div class="flow-node">
+                    <div class="flow-node-label">lookup</div>
+                    <div class="flow-node-name">H1B Check</div>
+                </div>
+                <div class="flow-arrow">→</div>
+                <div class="flow-node">
+                    <div class="flow-node-label">persist</div>
+                    <div class="flow-node-name">Storage</div>
+                </div>
+            </div>
+        </div>
+
+        <!-- File Structure & Manifest -->
+        <div class="grid-2">
+            <div class="file-structure">
+                <h2>📁 File Structure</h2>
+                <div class="tree">
+                    <span class="tree-folder">job-tracker-extension/</span><br>
+                    ├── <span class="tree-file">manifest.json</span> <span class="tree-comment"># Extension config</span><br>
+                    ├── <span class="tree-folder">popup/</span><br>
+                    │   ├── <span class="tree-file">popup.html</span><br>
+                    │   ├── <span class="tree-file">popup.js</span><br>
+                    │   └── <span class="tree-file">popup.css</span><br>
+                    ├── <span class="tree-folder">background/</span><br>
+                    │   ├── <span class="tree-file">background.js</span> <span class="tree-comment"># Service worker</span><br>
+                    │   ├── <span class="tree-file">storage.js</span><br>
+                    │   └── <span class="tree-file">alarms.js</span><br>
+                    ├── <span class="tree-folder">content/</span><br>
+                    │   ├── <span class="tree-file">content.js</span> <span class="tree-comment"># Injected script</span><br>
+                    │   ├── <span class="tree-file">content.css</span><br>
+                    │   └── <span class="tree-folder">extractors/</span><br>
+                    │       ├── <span class="tree-file">linkedin.js</span><br>
+                    │       ├── <span class="tree-file">greenhouse.js</span><br>
+                    │       └── <span class="tree-file">lever.js</span><br>
+                    ├── <span class="tree-folder">api/</span><br>
+                    │   └── <span class="tree-file">gemini.js</span><br>
+                    ├── <span class="tree-folder">data/</span><br>
+                    │   └── <span class="tree-file">h1b-sponsors.json</span><br>
+                    ├── <span class="tree-folder">icons/</span><br>
+                    │   ├── <span class="tree-file">icon16.png</span><br>
+                    │   ├── <span class="tree-file">icon48.png</span><br>
+                    │   └── <span class="tree-file">icon128.png</span><br>
+                    └── <span class="tree-folder">docs/</span><br>
+                        └── <span class="tree-file">architecture.html</span>
+                </div>
+            </div>
+
+            <div class="file-structure">
+                <h2>🔑 Key Chrome APIs</h2>
+                <div class="tree" style="line-height: 2.2;">
+                    <strong style="color: #58a6ff;">Storage</strong><br>
+                    <span class="tree-file">chrome.storage.local</span> <span class="tree-comment"># Jobs, contacts</span><br>
+                    <span class="tree-file">chrome.storage.sync</span> <span class="tree-comment"># User settings</span><br><br>
+                    
+                    <strong style="color: #a371f7;">Alarms & Notifications</strong><br>
+                    <span class="tree-file">chrome.alarms.create()</span> <span class="tree-comment"># Schedule</span><br>
+                    <span class="tree-file">chrome.alarms.onAlarm</span> <span class="tree-comment"># Listen</span><br>
+                    <span class="tree-file">chrome.notifications.create()</span><br><br>
+                    
+                    <strong style="color: #3fb950;">Messaging</strong><br>
+                    <span class="tree-file">chrome.runtime.sendMessage()</span><br>
+                    <span class="tree-file">chrome.runtime.onMessage</span><br><br>
+                    
+                    <strong style="color: #f0883e;">Tabs</strong><br>
+                    <span class="tree-file">chrome.tabs.query()</span> <span class="tree-comment"># Get active tab</span><br>
+                </div>
+            </div>
+        </div>
+
+        <!-- Manifest Preview -->
+        <div class="manifest-section">
+            <h2>manifest.json (key sections)</h2>
+            <pre><code>{
+  <span class="key">"manifest_version"</span>: <span class="string">3</span>,
+  <span class="key">"name"</span>: <span class="string">"Job Tracker"</span>,
+  <span class="key">"permissions"</span>: [<span class="string">"storage"</span>, <span class="string">"alarms"</span>, <span class="string">"notifications"</span>, <span class="string">"activeTab"</span>],
+  <span class="key">"host_permissions"</span>: [<span class="string">"https://*.linkedin.com/*"</span>, <span class="string">"https://*.greenhouse.io/*"</span>, ...],
+  
+  <span class="key">"background"</span>: {
+    <span class="key">"service_worker"</span>: <span class="string">"background/background.js"</span>,
+    <span class="key">"type"</span>: <span class="string">"module"</span>  <span class="comment">// Enables ES modules</span>
+  },
+  
+  <span class="key">"content_scripts"</span>: [{
+    <span class="key">"matches"</span>: [<span class="string">"https://*.linkedin.com/jobs/*"</span>, ...],
+    <span class="key">"js"</span>: [<span class="string">"content/content.js"</span>],
+    <span class="key">"css"</span>: [<span class="string">"content/content.css"</span>]
+  }],
+  
+  <span class="key">"action"</span>: {
+    <span class="key">"default_popup"</span>: <span class="string">"popup/popup.html"</span>
+  }
+}</code></pre>
+        </div>
+    </div>
+</body>
+</html>
